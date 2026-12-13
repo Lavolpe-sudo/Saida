@@ -2,35 +2,40 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Painel RHI - Controle Industrial</title>
-    
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="apple-mobile-web-app-title" content="Saída RHI">
+    <meta name="theme-color" content="#121212">
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap');
 
         body { font-family: 'Rajdhani', sans-serif; background-color: #121212; color: #e0e0e0; text-align: center; padding: 15px; margin: 0; }
         .container { max-width: 420px; margin: 0 auto; }
-        
-        #relogio-local { font-size: 24px; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); margin: 10px 0 20px 0; background: #1a1a1a; display: inline-block; padding: 6px 20px; border-radius: 30px; border: 1px solid #333; letter-spacing: 1px; }
-        
+
+        #relogio-local { font-size: 24px; color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); margin: 0; background: #1a1a1a; display: inline-block; padding: 6px 20px; border-radius: 30px; border: 1px solid #333; letter-spacing: 1px; }
+
         h1 { font-size: 14px; text-transform: uppercase; color: #555; letter-spacing: 3px; margin: 5px 0; }
-        
+
         input[type="time"] { width: 100%; background-color: #000; border: 2px solid #ffd700; color: #ffd700; padding: 15px; font-size: 38px; font-family: 'Rajdhani'; border-radius: 10px; text-align: center; box-sizing: border-box; margin-bottom: 20px; outline: none; }
 
         .painel-led { background: #000; padding: 25px 10px; border-radius: 15px; border: 3px solid #2a2a2a; margin-bottom: 25px; box-shadow: inset 0 0 30px rgba(0,0,0,1); }
         #resultado { font-size: 85px; font-weight: 700; color: #00ff41; text-shadow: 0 0 20px rgba(0, 255, 65, 0.4); line-height: 1; margin: 5px 0; }
         #contador { font-size: 18px; color: #666; letter-spacing: 3px; font-weight: bold; }
+        #aviso-dia { font-size: 12px; color: #ff8c00; letter-spacing: 2px; min-height: 14px; margin-top: 6px; }
 
         .agenda-section { background: #1a1a1a; padding: 15px; border-radius: 12px; border: 1px solid #333; margin-bottom: 10px; text-align: left; }
         .label-input { font-size: 11px; color: #888; text-transform: uppercase; display: block; margin-bottom: 5px; margin-top: 10px; }
-        
+
         .row-gps { display: flex; gap: 10px; align-items: flex-end; }
         input[type="text"] { width: 100%; background: #000; border: 1px solid #444; color: #aaa; padding: 10px; font-family: 'Rajdhani'; font-size: 13px; border-radius: 6px; box-sizing: border-box; outline: none; }
-        
-        .btn-gps { background: #333; color: #ffd700; border: 1px solid #444; padding: 10px; border-radius: 6px; cursor: pointer; font-size: 20px; min-width: 65px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.2s; }
+
+        .btn-gps { background: #333; color: #ffd700; border: 1px solid #444; padding: 10px; border-radius: 6px; cursor: pointer; min-width: 65px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.2s; }
         .btn-gps:active { background: #ffd700; color: #000; }
         .btn-gps span { font-size: 9px; text-transform: uppercase; margin-top: 2px; font-weight: bold; }
 
@@ -45,12 +50,23 @@
         .progress-bg { width: 100%; height: 4px; background: #111; border-radius: 2px; margin-top: 8px; overflow: hidden; }
         .progress-bar { height: 100%; width: 0%; background: #ffd700; transition: width 0.5s; }
         .btn-del { color: #ff4500; font-size: 16px; cursor: pointer; padding: 0 10px; }
+        .vazio { font-size: 13px; color: #444; text-align: center; padding: 10px 0; }
+        .topo { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0 20px 0; }
+        .btn-agora { width: auto; margin: 0; padding: 7px 12px; font-size: 12px; letter-spacing: 1px; border-radius: 30px; background: #1a1a1a; color: #00ff41; border: 1px solid #00ff41; }
+        .btn-agora:active { background: #00ff41; color: #000; }
+        .progresso-dia { margin-top: 14px; }
+        .progresso-dia .progress-bg { height: 8px; background: #1a1a1a; margin-top: 0; }
+        #perc-dia { font-size: 12px; color: #666; letter-spacing: 2px; margin-top: 6px; min-height: 14px; }
+        .btn-aviso { background-color: #2a2a2a; color: #ffd700; font-size: 13px; padding: 10px; margin-top: 12px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div id="relogio-local">00:00:00</div>
+    <div class="topo">
+        <div id="relogio-local">00:00:00</div>
+        <button class="btn-agora" onclick="marcarAgora()" title="Preencher a entrada com a hora atual">Marcar agora</button>
+    </div>
 
     <h1>Início do Turno</h1>
     <input type="time" id="entrada" oninput="calcular()">
@@ -58,20 +74,31 @@
     <div class="painel-led">
         <div id="resultado">--:--</div>
         <div id="contador">--:--:--</div>
+        <div id="aviso-dia"></div>
+        <div class="progresso-dia"><div class="progress-bg"><div class="progress-bar" id="barra-dia"></div></div><div id="perc-dia"></div></div>
     </div>
 
     <div class="agenda-section">
         <label class="label-input">Localização da Marcação:</label>
         <div class="row-gps">
-            <input type="text" id="user-location" placeholder="Clique no Globo para obter">
-            <div class="btn-gps" onclick="pegarLocalizacao()" title="Capturar Localização">
-                🌍 <span>Localização</span>
+            <input type="text" id="user-location" placeholder="Toque no ícone para obter" onchange="saveSettings()">
+            <div class="btn-gps" role="button" tabindex="0" onclick="pegarLocalizacao()" title="Capturar Localização">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                <span>Localização</span>
             </div>
         </div>
 
+        <label class="label-input">Jornada (horas:minutos):</label>
+        <input type="time" id="jornada" value="09:48" onchange="setJornada()" style="font-size:16px;padding:8px;margin-bottom:0;border-width:1px;">
+
+        <label class="label-input">Nome (título do evento):</label>
+        <input type="text" id="user-nome" placeholder="ex: DANIEL" onchange="saveSettings()">
+
         <label class="label-input">Destinatários (E-mails):</label>
         <input type="text" id="user-emails" placeholder="ex: seu@email.com, supervisor@email.com" onchange="saveSettings()">
-        
+
+        <button class="btn-aviso" id="btn-aviso" onclick="alternarAvisos()">Ativar avisos de saída</button>
+
         <button class="btn-principal" onclick="agendar()">
             <span style="font-size: 11px; display: block; opacity: 0.7; letter-spacing: 1px;">Google Calendar</span>
             Enviar para Agenda
@@ -81,134 +108,218 @@
     <button class="btn-salvar" onclick="salvar()">Salvar no Histórico Local</button>
 
     <div id="log-container">
-        <div style="font-size: 11px; color: #444; margin-bottom: 10px; text-align: center; letter-spacing: 2px;">HISTÓRICO ÚLTIMOS 10 DIAS</div>
+        <div style="font-size: 11px; color: #444; margin-bottom: 10px; text-align: center; letter-spacing: 2px;">HISTÓRICO DOS ÚLTIMOS 10 REGISTROS</div>
         <div id="lista-log"></div>
     </div>
 </div>
 
 <script>
-    const JORNADA = 588;
-    let mSaidaGlobal = null;
+    let JORNADA = 588; // minutos (padrão 9h48), ajustável no campo de jornada
+    const $ = id => document.getElementById(id);
+    let dataEntrada = null; // AAAA-MM-DD do dia em que a entrada foi marcada
+    let entradaTs = null;
+    let saidaTs = null;
+
+    const pad = n => String(n).padStart(2, '0');
+    const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const hhmm = ts => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const stamp = ts => { const d = new Date(ts); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`; };
+    const lerJSON = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch (e) { return padrao; } };
 
     function saveSettings() {
-        localStorage.setItem('rhi_emails_list', document.getElementById('user-emails').value);
-        localStorage.setItem('rhi_location', document.getElementById('user-location').value);
+        localStorage.setItem('rhi_emails_list', $('user-emails').value);
+        localStorage.setItem('rhi_location', $('user-location').value);
+        localStorage.setItem('rhi_nome', $('user-nome').value);
     }
 
     function pegarLocalizacao() {
-        const campo = document.getElementById('user-location');
-        campo.placeholder = "Buscando satélites...";
-        
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
-                    const linkMaps = `http://www.google.com/maps/place/${lat},${lon}`;
-                    campo.value = linkMaps;
-                    saveSettings();
-                },
-                (err) => {
-                    alert("Erro ao obter GPS. Verifique as permissões.");
-                    campo.placeholder = "Erro no GPS";
-                }
-            );
-        }
+        const campo = $('user-location');
+        if (!navigator.geolocation) { alert('Este aparelho não oferece GPS.'); return; }
+        campo.placeholder = 'Buscando satélites...';
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                campo.value = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                saveSettings();
+            },
+            () => {
+                alert('Erro ao obter GPS. Verifique as permissões.');
+                campo.placeholder = 'Erro no GPS';
+            },
+            { enableHighAccuracy: true, timeout: 15000 }
+        );
     }
 
-    function atualizarRelogio() {
-        document.getElementById('relogio-local').innerText = new Date().toLocaleTimeString('pt-BR');
+    function setJornada(gravar = true) {
+        const [h, m] = ($('jornada').value || '09:48').split(':').map(Number);
+        JORNADA = h * 60 + m;
+        if (gravar) localStorage.setItem('rhi_jornada', $('jornada').value);
+        if ($('entrada').value) calcular(false);
     }
 
-    function calcular() {
-        const input = document.getElementById('entrada');
-        if (!input.value) return;
-        const [h, m] = input.value.split(':').map(Number);
-        mSaidaGlobal = (h * 60) + m + JORNADA;
-        const hS = Math.floor(mSaidaGlobal / 60) % 24;
-        const mS = mSaidaGlobal % 60;
-        document.getElementById('resultado').innerText = `${String(hS).padStart(2,'0')}:${String(mS).padStart(2,'0')}`;
-        localStorage.setItem('ultimaEntrada', input.value);
+    function marcarAgora() {
+        if ($('entrada').value && dataEntrada === hoje() && !confirm(`Já existe entrada hoje (${$('entrada').value}). Substituir pelo horário atual?`)) return;
+        const d = new Date();
+        $('entrada').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        calcular();
     }
 
-    function atualizarRegressiva() {
-        const cont = document.getElementById('contador');
-        if (!mSaidaGlobal) return;
-        const agora = new Date();
-        const mAg = (agora.getHours() * 60) + agora.getMinutes();
-        const sAg = agora.getSeconds();
-        let diff = (mSaidaGlobal * 60) - ((mAg * 60) + sAg);
+    const avisados = {};
+    const avisoOk = () => 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('rhi_avisos');
 
+    function atualizarBotaoAviso() {
+        $('btn-aviso').innerText = avisoOk() ? 'Avisos de saída ativos' : 'Ativar avisos de saída';
+    }
+
+    function alternarAvisos() {
+        if (!('Notification' in window)) { alert('Este navegador não suporta notificações.'); return; }
+        Notification.requestPermission().then(p => {
+            localStorage.setItem('rhi_avisos', p === 'granted' ? '1' : '');
+            atualizarBotaoAviso();
+        });
+    }
+
+    function avisar(texto) {
+        if (!avisoOk()) return;
+        const op = { body: texto, icon: 'icon-192.png', vibrate: [200, 100, 200], tag: 'rhi-saida' };
+        // celulares exigem notificação via service worker; "new Notification" só funciona no computador
+        if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.showNotification('Painel RHI', op)).catch(() => {});
+        else try { new Notification('Painel RHI', op); } catch (e) {}
+    }
+
+    function limpar() {
+        entradaTs = saidaTs = null;
+        $('resultado').innerText = '--:--';
+        $('contador').innerText = '--:--:--';
+        $('contador').style.color = '#666';
+        $('aviso-dia').innerText = '';
+        $('barra-dia').style.width = '0%';
+        $('perc-dia').innerText = '';
+        localStorage.removeItem('rhi_entrada');
+    }
+
+    function calcular(novaDigitacao = true) {
+        const v = $('entrada').value;
+        if (!v) { limpar(); return; }
+        if (novaDigitacao) dataEntrada = hoje();
+        entradaTs = new Date(`${dataEntrada}T${v}:00`).getTime();
+        saidaTs = entradaTs + JORNADA * 60000;
+        $('resultado').innerText = hhmm(saidaTs);
+        const outroDia = new Date(saidaTs).getDate() !== new Date(entradaTs).getDate();
+        $('aviso-dia').innerText = outroDia ? 'SAÍDA NO DIA SEGUINTE' : '';
+        localStorage.setItem('rhi_entrada', JSON.stringify({ data: dataEntrada, hora: v }));
+        tick();
+    }
+
+    function tick() {
+        $('relogio-local').innerText = new Date().toLocaleTimeString('pt-BR');
+        if (!saidaTs) return;
+        const p = Math.max(0, Math.min(100, (Date.now() - entradaTs) / (saidaTs - entradaTs) * 100));
+        $('barra-dia').style.width = p + '%';
+        $('barra-dia').style.background = p >= 100 ? '#00ff41' : '#ffd700';
+        $('perc-dia').innerText = `${Math.floor(p)}% DA JORNADA`;
+        const c = $('contador');
+        const diff = Math.floor((saidaTs - Date.now()) / 1000);
         if (diff <= 0) {
-            cont.innerText = "TURNO FINALIZADO";
-            cont.style.color = "#00ff41";
+            if (diff > -120 && !avisados[saidaTs + 'f']) { avisados[saidaTs + 'f'] = 1; avisar('Turno finalizado. Pode registrar a saída.'); }
+            c.innerText = 'TURNO FINALIZADO';
+            c.style.color = '#00ff41';
             return;
         }
-        const hF = Math.floor(diff / 3600);
-        const mF = Math.floor((diff % 3600) / 60);
-        const sF = diff % 60;
-        cont.innerText = `FALTAM: ${String(hF).padStart(2,'0')}:${String(mF).padStart(2,'0')}:${String(sF).padStart(2,'0')}`;
-        cont.style.color = hF === 0 ? "#ff8c00" : "#666";
+        const h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+        if (diff <= 900 && !avisados[saidaTs + 'p']) { avisados[saidaTs + 'p'] = 1; avisar(`Faltam 15 minutos para a saída das ${hhmm(saidaTs)}.`); }
+        c.innerText = `FALTAM: ${pad(h)}:${pad(m)}:${pad(s)}`;
+        c.style.color = h === 0 ? '#ff8c00' : '#666';
     }
+
+    // Converte registros da versão antiga (sem timestamps) para o formato novo
+    function normalizar(i) {
+        if (i.entradaTs) return i;
+        const [d, m, a] = i.data.split('/');
+        const dataISO = `${a}-${m}-${d}`;
+        const e = new Date(`${dataISO}T${i.entrada}:00`).getTime();
+        let s = new Date(`${dataISO}T${i.saida}:00`).getTime();
+        if (s <= e) s += 86400000;
+        return { id: i.id, dataISO, entrada: i.entrada, saida: i.saida, entradaTs: e, saidaTs: s };
+    }
+
+    const lerLogs = () => lerJSON('logs_saida_10d', []).map(normalizar);
+    const gravarLogs = logs => localStorage.setItem('logs_saida_10d', JSON.stringify(logs));
 
     function salvar() {
-        const e = document.getElementById('entrada').value;
-        const s = document.getElementById('resultado').innerText;
-        if (!e || s === "--:--") return;
-        const logs = JSON.parse(localStorage.getItem('logs_saida_10d') || '[]');
-        logs.unshift({ id: Date.now(), data: new Date().toLocaleDateString('pt-BR'), entrada: e, saida: s });
-        localStorage.setItem('logs_saida_10d', JSON.stringify(logs.slice(0, 10)));
-        atualizarLog();
-    }
-
-    function atualizarLog() {
-        const l = document.getElementById('lista-log');
-        const logs = JSON.parse(localStorage.getItem('logs_saida_10d') || '[]');
-        const mAg = (new Date().getHours() * 60) + new Date().getMinutes();
-        l.innerHTML = logs.map(item => {
-            const pE = item.entrada.split(':'); const pS = item.saida.split(':');
-            const mI = (parseInt(pE[0])*60)+parseInt(pE[1]); let mF = (parseInt(pS[0])*60)+parseInt(pS[1]);
-            if (mF < mI) mF += 1440;
-            let perc = Math.max(0, Math.min(100, ((mAg - mI) / (mF - mI)) * 100));
-            return `<div class="log-item"><div class="log-meta"><span onclick="excluirItem(${item.id})" class="btn-del">✕</span><span><b>${item.data.slice(0,5)}</b></span><span>E: ${item.entrada} | S: ${item.saida}</span></div><div class="progress-bg"><div class="progress-bar" style="width:${perc}%; background:${perc>=100?'#00ff41':'#ffd700'}"></div></div></div>`;
-        }).join('');
+        if (!saidaTs) return;
+        // um registro por dia: salvar de novo no mesmo dia substitui o anterior
+        const logs = lerLogs().filter(i => i.dataISO !== dataEntrada);
+        logs.push({ id: Date.now(), dataISO: dataEntrada, entrada: $('entrada').value, saida: hhmm(saidaTs), entradaTs, saidaTs });
+        logs.sort((a, b) => b.entradaTs - a.entradaTs);
+        gravarLogs(logs.slice(0, 10));
+        renderLog();
     }
 
     function excluirItem(id) {
-        let logs = JSON.parse(localStorage.getItem('logs_saida_10d') || '[]').filter(i => i.id !== id);
-        localStorage.setItem('logs_saida_10d', JSON.stringify(logs));
-        atualizarLog();
+        gravarLogs(lerLogs().filter(i => i.id !== id));
+        renderLog();
+    }
+
+    function renderLog() {
+        const logs = lerLogs();
+        $('lista-log').innerHTML = logs.length ? logs.map(i => {
+            const [a, m, d] = i.dataISO.split('-');
+            const dia = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'][new Date(+a, m - 1, +d).getDay()];
+            return `<div class="log-item"><div class="log-meta"><span class="btn-del" onclick="excluirItem(${i.id})">✕</span><span><b>${dia} ${d}/${m}</b></span><span>E: ${i.entrada} | S: ${i.saida}</span></div><div class="progress-bg"><div class="progress-bar" data-e="${i.entradaTs}" data-s="${i.saidaTs}"></div></div></div>`;
+        }).join('') : '<div class="vazio">Nenhum registro ainda</div>';
+        atualizarBarras();
+    }
+
+    // Só ajusta a largura das barras, sem recriar a lista (não atrapalha o toque no botão de excluir)
+    function atualizarBarras() {
+        const agora = Date.now();
+        document.querySelectorAll('.progress-bar').forEach(b => {
+            const e = +b.dataset.e, s = +b.dataset.s;
+            const p = Math.max(0, Math.min(100, (agora - e) / (s - e) * 100));
+            b.style.width = p + '%';
+            b.style.background = p >= 100 ? '#00ff41' : '#ffd700';
+        });
     }
 
     function agendar() {
-        const saida = document.getElementById('resultado').innerText;
-        const entrada = document.getElementById('entrada').value;
-        const emails = document.getElementById('user-emails').value;
-        const local = document.getElementById('user-location').value;
-        
-        if (saida === "--:--") return;
-        
-        const d = new Date().toISOString().split('T')[0].replace(/-/g,'');
-        
-        // Texto sem aspas, conforme atualização solicitada
-        const msgTexto = `NOTIFICAÇÃO: Ponto registrado na localização ${local} às ${entrada}, com saída marcada para ${saida}. Fique atento ao Horário!`;
-        const detalhes = encodeURIComponent(msgTexto);
-        
-        const url = `https://www.google.com/calendar/render?action=TEMPLATE&text=SAIDA+RHI+DANIEL&dates=${d}T${saida.replace(':','')}00/${d}T${saida.replace(':','')}00&add=${encodeURIComponent(emails.trim())}&location=${encodeURIComponent(local.trim())}&details=${detalhes}`;
-        
+        if (!saidaTs) return;
+        const emails = $('user-emails').value.trim();
+        const local = $('user-location').value.trim();
+        const nome = $('user-nome').value.trim() || 'RHI';
+        const texto = `NOTIFICAÇÃO: Ponto registrado${local ? ' na localização ' + local : ''} às ${$('entrada').value}, com saída marcada para ${hhmm(saidaTs)}. Fique atento ao Horário!`;
+        const url = `https://www.google.com/calendar/render?action=TEMPLATE`
+            + `&text=${encodeURIComponent('SAIDA RHI ' + nome)}`
+            + `&dates=${stamp(saidaTs)}/${stamp(saidaTs + 15 * 60000)}`
+            + `&add=${encodeURIComponent(emails)}`
+            + `&location=${encodeURIComponent(local)}`
+            + `&details=${encodeURIComponent(texto)}`;
         window.open(url, '_blank');
     }
 
     window.onload = () => {
-        const e = localStorage.getItem('ultimaEntrada');
-        const ems = localStorage.getItem('rhi_emails_list');
-        const loc = localStorage.getItem('rhi_location');
-        if (e) { document.getElementById('entrada').value = e; calcular(); }
-        if (ems) document.getElementById('user-emails').value = ems;
-        if (loc) document.getElementById('user-location').value = loc;
-        atualizarLog();
-        setInterval(atualizarRelogio, 1000);
-        setInterval(() => { atualizarRegressiva(); atualizarLog(); }, 1000);
+        $('user-emails').value = localStorage.getItem('rhi_emails_list') || '';
+        $('user-location').value = localStorage.getItem('rhi_location') || '';
+        $('user-nome').value = localStorage.getItem('rhi_nome') ?? 'DANIEL';
+        $('jornada').value = localStorage.getItem('rhi_jornada') || '09:48';
+        setJornada(false);
+
+        // retoma a entrada salva: vale se for de hoje ou se o turno (noturno) ainda não terminou
+        const salvo = lerJSON('rhi_entrada', null);
+        if (salvo && salvo.data && salvo.hora) {
+            const fim = new Date(`${salvo.data}T${salvo.hora}:00`).getTime() + JORNADA * 60000;
+            if (salvo.data === hoje() || fim > Date.now()) {
+                dataEntrada = salvo.data;
+                $('entrada').value = salvo.hora;
+                calcular(false);
+            }
+        }
+
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+        renderLog();
+        atualizarBotaoAviso();
+        tick();
+        setInterval(tick, 1000);
+        setInterval(atualizarBarras, 30000);
     };
 </script>
 </body>
